@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <title>MNM OCR 2B</title>
+</head>
+<body id="drop-area">
+
+    <!-- Background decoration -->
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+
+    <div class="app-wrapper">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">Optical Character Recognition </div>
+            <div class="header-sub"> <span> Scan · Translate · Listen</span> </div>
+        </header>
+
+        <!-- Upload Card -->
+        <div class="card upload-card" id="upload-card">
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-icon-wrap">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                </div>
+                <p class="upload-main-text">Drop image here</p>
+                <p class="upload-sub-text">or choose an option below</p>
+            </div>
+
+            <!-- Preview -->
+            <div id="preview-container" style="display:none;">
+                <img id="preview-img" alt="Preview">
+                <button class="remove-btn" onclick="removeImage()">✕ Remove</button>
+            </div>
+
+            <!-- Upload Options -->
+            <div class="upload-options">
+                <button class="opt-btn" onclick="document.getElementById('fileInput').click()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    From Device
+                </button>
+                <button class="opt-btn" onclick="openCamera()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    Live Camera
+                </button>
+            </div>
+            <input type="file" id="fileInput" hidden accept="image/*">
+
+            <!-- Status Badge -->
+            <div class="status-badge" id="lang-badge">System Ready</div>
+        </div>
+
+        <!-- Camera Modal -->
+        <div class="modal-overlay" id="camera-modal" style="display:none;">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <span>Live Camera</span>
+                    <button class="modal-close" onclick="closeCamera()">✕</button>
+                </div>
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" hidden></canvas>
+                <button class="snap-btn" onclick="capturePhoto()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                    Snap Photo
+                </button>
+            </div>
+        </div>
+
+        <!-- Language + Process -->
+        <div class="card action-card">
+            <div class="lang-row">
+                <label class="lang-label">Translate to</label>
+                <select id="lang-select">
+                    <option value="hi">Select Translation Language</option>
+                    <option value="hi">🇮🇳 Hindi</option>
+                    <option value="mr">🇮🇳 Marathi</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 French</option>
+                    <option value="de">🇩🇪 German</option>
+                    <option value="es">🇪🇸 Spanish</option>
+                    <option value="it">🇮🇹 Italian</option>
+                    <option value="pt">🇵🇹 Portuguese</option>
+                    <option value="ru">🇷🇺 Russian</option>
+                    <option value="ja">🇯🇵 Japanese</option>
+                    <option value="ko">🇰🇷 Korean</option>
+                    <option value="zh-cn">🇨🇳 Chinese</option>
+                    <option value="ar">🇸🇦 Arabic</option>
+                    <option value="tr">🇹🇷 Turkish</option>
+                    <option value="nl">🇳🇱 Dutch</option>
+                    <option value="pl">🇵🇱 Polish</option>
+                    <option value="sv">🇸🇪 Swedish</option>
+                    <option value="da">🇩🇰 Danish</option>
+                    <option value="fi">🇫🇮 Finnish</option>
+                    <option value="no">🇳🇴 Norwegian</option>
+                    <option value="bn">🇧🇩 Bengali</option>
+                    <option value="gu">🇮🇳 Gujarati</option>
+                    <option value="ta">🇮🇳 Tamil</option>
+                    <option value="te">🇮🇳 Telugu</option>
+                    <option value="ur">🇵🇰 Urdu</option>
+                    <option value="bh">🇧🇩 Bhojpuri</option>
+                </select>
+            </div>
+            <button class="process-btn" id="process-btn" onclick="startProcessing()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Scan & Process
+            </button>
+        </div>
+
+        <!-- Results Card with Tabs -->
+        <div class="card results-card" id="results-card" style="display:none;">
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('ocr')">📄 Extracted Text</button>
+                <button class="tab" onclick="switchTab('translation')">🌐 Translation</button>
+                <button class="tab" onclick="switchTab('tts')">🔊 Audio</button>
+            </div>
+
+            <!-- OCR Tab -->
+            <div class="tab-content active" id="tab-ocr">
+                <div class="detected-row">
+                    <span class="detected-label">📥 Input Language:</span>
+                    <span class="detected-value" id="detected-lang-display">—</span>
+                    <span class="detected-label" style="margin-left:12px;">📤 Translated To:</span>
+                    <span class="detected-value" id="translated-lang-display">—</span>
+                </div>
+                <textarea id="ocr-output" placeholder="Extracted text will appear here..." readonly></textarea>
+                <button class="copy-btn" onclick="copyText('ocr-output')">📋 Copy Text</button>
+            </div>
+
+            <!-- Translation Tab -->
+            <div class="tab-content" id="tab-translation">
+                <div class="translated-box" id="translated-display">Translation will appear here...</div>
+                <button class="copy-btn" onclick="copyTranslation()">📋 Copy Translation</button>
+            </div>
+
+            <!-- TTS Tab -->
+            <div class="tab-content" id="tab-tts">
+                <div class="audio-section">
+                    <div class="audio-item">
+                        <p class="audio-label">🗣️ Original Language Audio</p>
+                        <div id="orig-audio-box" class="audio-box">Audio will appear after processing...</div>
+                    </div>
+                    <div class="audio-item">
+                        <p class="audio-label">🌐 Translated Language Audio</p>
+                        <div id="trans-audio-box" class="audio-box">Audio will appear after processing...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">MNM OCR 2B &nbsp;·&nbsp; Mini Project-2B(CSM601) </footer>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropArea = document.getElementById('drop-area');
+        let currentFile = null;
+        let stream = null;
+
+        // Drag and Drop
+        ['dragenter','dragover','dragleave','drop'].forEach(name => {
+            dropArea.addEventListener(name, e => { e.preventDefault(); });
+        });
+        dropArea.addEventListener('dragover', () => document.getElementById('upload-zone').classList.add('dragging'));
+        dropArea.addEventListener('dragleave', () => document.getElementById('upload-zone').classList.remove('dragging'));
+        dropArea.addEventListener('drop', e => {
+            document.getElementById('upload-zone').classList.remove('dragging');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.onchange = e => handleFile(e.target.files[0]);
+
+        function handleFile(file) {
+            if (!file) return;
+            currentFile = file;
+            setBadge("✅ File Loaded: " + file.name, "success");
+
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('preview-img').src = e.target.result;
+                document.getElementById('preview-container').style.display = 'block';
+                document.getElementById('upload-zone').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            currentFile = null;
+            document.getElementById('preview-container').style.display = 'none';
+            document.getElementById('upload-zone').style.display = 'flex';
+            setBadge("System Ready", "");
+            fileInput.value = "";
+        }
+
+        // Camera
+        function openCamera() {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(s => {
+                    stream = s;
+                    document.getElementById('video').srcObject = stream;
+                    document.getElementById('camera-modal').style.display = 'flex';
+                })
+                .catch(() => alert("Camera not accessible. Please allow camera permission in your browser settings."));
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(blob => {
+                currentFile = new File([blob], "captured.jpg", { type: "image/jpeg" });
+                document.getElementById('preview-img').src = canvas.toDataURL('image/jpeg');
+                document.getElementById('preview-container').style.display = 'block';
+                document.getElementById('upload-zone').style.display = 'none';
+                setBadge("📸 Photo Captured!", "success");
+                closeCamera();
+            }, 'image/jpeg');
+        }
+
+        function closeCamera() {
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            document.getElementById('camera-modal').style.display = 'none';
+        }
+
+        // Tabs
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+            document.getElementById('tab-' + name).classList.add('active');
+        }
+
+        // Processing
+        function startProcessing() {
+            if (!currentFile) {
+                alert("Please upload an image or take a photo first!");
+                return;
+            }
+
+            const btn = document.getElementById('process-btn');
+            btn.innerHTML = `<span class="spinner"></span> Processing...`;
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('image', currentFile);
+            formData.append('target_lang', document.getElementById('lang-select').value);
+
+            fetch('/process', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Scan & Process`;
+                    btn.disabled = false;
+
+                    if (data.error) {
+                        alert("Error: " + data.error);
+                        setBadge("⚠️ " + data.error, "error");
+                        return;
+                    }
+
+                    document.getElementById('ocr-output').value = data.raw_text;
+                    document.getElementById('translated-display').innerText = data.translated_text;
+                    document.getElementById('detected-lang-display').innerText = data.detected_lang;
+                        const langNames = {
+                            'hi':'Hindi','en':'English','mr':'Marathi','fr':'French',
+                            'de':'German','es':'Spanish','it':'Italian','pt':'Portuguese',
+                            'ru':'Russian','ja':'Japanese','ko':'Korean','zh-cn':'Chinese',
+                            'ar':'Arabic','tr':'Turkish','nl':'Dutch','bn':'Bengali',
+                            'gu':'Gujarati','ta':'Tamil','te':'Telugu','ur':'Urdu'
+                        };
+                        const selectedLang = document.getElementById('lang-select').value;
+                    document.getElementById('translated-lang-display').innerText = langNames[selectedLang] || selectedLang;
+                    setBadge("✅ Detected: " + data.detected_lang, "success");
+
+                    document.getElementById('orig-audio-box').innerHTML = `<audio controls src="${data.orig_audio}"></audio>`;
+                    document.getElementById('trans-audio-box').innerHTML = `<audio controls src="${data.trans_audio}"></audio>`;
+
+                    document.getElementById('results-card').style.display = 'block';
+                    document.getElementById('results-card').scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(() => {
+                    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Scan & Process`;
+                    btn.disabled = false;
+                    alert("Something went wrong. Make sure your Flask server is running.");
+                });
+        }
+
+        function copyText(id) {
+            navigator.clipboard.writeText(document.getElementById(id).value);
+            showToast("Text copied!");
+        }
+
+        function copyTranslation() {
+            navigator.clipboard.writeText(document.getElementById('translated-display').innerText);
+            showToast("Translation copied!");
+        }
+
+        function setBadge(text, type) {
+            const b = document.getElementById('lang-badge');
+            b.innerText = text;
+            b.className = 'status-badge ' + type;
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
